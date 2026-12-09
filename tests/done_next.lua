@@ -36,6 +36,17 @@ return function(eq, buffer, notices)
   buffer({ '- [ ] parent', '  - [ ] child' })
   md.done_next(); eq(pos(), { 2, 4 })
   eq(lines(), { '- [x] parent', '  - [ ] child' })
+  -- Completion uses the same destination rules as Next.
+  local nested = { '- [ ] current', '- [ ] parent', '  - [ ] child' }
+  buffer(nested)
+  vim.cmd.MarkDoDoneNext()
+  eq(pos(), { 3, 4 })
+  eq(lines(), { '- [x] current', '- [ ] parent', '  - [ ] child' })
+  md.setup({ navigation = { leaf_only = false } })
+  buffer(nested)
+  vim.cmd.MarkDoDoneNext()
+  eq(pos(), { 2, 2 })
+  md.setup()
   -- The selected next task reflects unsaved text, and closed folds open.
   buffer({ '- [ ] current', '- [ ] skip', '- [x] reopened', '  body' })
   api.nvim_buf_set_text(0, 1, 3, 1, 4, { 'x' })

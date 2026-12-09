@@ -8,7 +8,7 @@ printf 'Hello, %s!\n' "$name"
 sleep 1]]
 -- New commands must be covered below or have an explicit reviewed exception.
 M.exceptions = {
-  MarkDoDoneNext = 'Compatibility command combines completion and movement; the recommended workflow uses Done and independent Next/Prev.',
+  MarkDoDoneNext = 'The walkthrough shows completion and leaf navigation as separate actions with Done and Next.',
 }
 -- Space is this recording's example leader, not a plugin default.
 M.width, M.height = 56, 24
