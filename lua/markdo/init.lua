@@ -54,11 +54,11 @@ function M.reset(scope)
   if #changes == 0 then message('Tasks already open'); return end
   apply_changes(data.buf, changes)
 end
-local function navigate(direction, legacy)
+local function navigate(direction, skip_copy)
   local data = read(); if not data then return end
   local options = require('markdo.config').navigation()
   local parents = {}
-  if not legacy and options.leaf_only then
+  if options.leaf_only then
     for _, task in ipairs(data.tasks) do if task.parent then parents[task.parent] = true end end
   end
   local row = vim.api.nvim_win_get_cursor(0)[1] - 1
@@ -71,7 +71,7 @@ local function navigate(direction, legacy)
       vim.cmd("normal! m'")
       vim.api.nvim_win_set_cursor(0, { task.row + 1, task.col })
       vim.cmd('normal! zv')
-      if not legacy and options.copy_on_jump and vim.api.nvim_get_current_buf() == data.buf
+      if not skip_copy and options.copy_on_jump and vim.api.nvim_get_current_buf() == data.buf
         and vim.api.nvim_buf_get_changedtick(data.buf) == tick then
         -- Only one fence directly owned by the destination task is unambiguous.
         -- Never open a picker or borrow another task's fence during a motion.
@@ -93,8 +93,6 @@ local function navigate(direction, legacy)
   message(direction > 0 and 'No next unfinished task' or 'No previous unfinished task')
 end
 function M.done_next()
-  -- Retain the original combined action for existing configurations. New
-  -- navigation preferences and clipboard side effects apply only to Next/Prev.
   if change(false) then navigate(1, true) end
 end
 function M.next() navigate(1) end

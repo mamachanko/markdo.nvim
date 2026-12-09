@@ -34,8 +34,8 @@ including buffers loaded before the plugin. All use unsaved buffer contents.
 :MarkDoDone                                                     *:MarkDoDone*
     Check the innermost task containing the cursor. Already checked: no action.
 :MarkDoDoneNext                                                 *:MarkDoDoneNext*
-    Compatibility action: check the current task, then move to the next
-    unfinished task after the cursor's line. See |markdo-done-next|.
+    Check the current task, then move to the next unfinished leaf task.
+    See |markdo-done-next|.
 :MarkDoReset [scope]                                            *:MarkDoReset*
     Reopen tasks in task (default), section, or buffer scope. See |markdo-reset|.
 :MarkDoFocusToggle                                              *:MarkDoFocusToggle*
@@ -90,24 +90,20 @@ preserve the cursor and form one undo step per command, including roll-up.
 
 COMPLETE AND CONTINUE                                          *markdo-done-next*
 
-MarkDoDoneNext retains the original combined completion/navigation action.
-It checks the innermost task and recomputes its ancestors bottom up. All
-checkbox changes form one undo step. A directly checked parent still leaves
-its descendants alone; an unfinished child below the cursor can be the next
+MarkDoDoneNext checks the innermost task and recomputes its ancestors bottom
+up. All checkbox changes form one undo step. A directly checked parent leaves
+its descendants alone. An unfinished child below the cursor can be the next
 destination.
 
-The updated buffer is parsed again for navigation. Search starts strictly
-after the cursor's line, skips checked tasks and code, crosses headings and
-opens destination folds. It does not wrap. An already checked task advances
-without changing checkbox text or adding an undo step.
+DoneNext searches the updated buffer using the same destination rules as
+Next. It skips parents by default. Set navigation.leaf_only=false to include
+them. An already checked task advances without changing checkbox text or
+adding an undo step.
 
 With no next unfinished task, completion remains and the cursor stays put,
 with a short message. Outside a task (including a sibling separator), report
 "No task at cursor" and do not change text or position. Missing parsers report
 the normal dependency error. The ordinary Done command remains stationary.
-
-Retained for compatibility without a suggested key. Includes parent tasks and
-never copies automatically; navigation options affect Next/Prev only.
 
 RESET                                                          *markdo-reset*
 
@@ -203,8 +199,8 @@ clipboard alone. Never open a picker or borrow a parent's or sibling's fence.
 Provider errors report a short message after moving; movement still succeeds.
 Other registers are left alone. No script is executed.
 
-Copy-on-navigation is off by default. Done and Toggle stay stationary and never
-copy; DoneNext retains its original combined behavior, without automatic copy.
+Copy-on-navigation is off by default and applies only to Next and Prev.
+Done, Toggle, and DoneNext leave the clipboard alone.
 See README.md for optional <leader>xj/<leader>xk and aliases xn/xp.
 
 CONFIGURATION                                                  *markdo.setup()*
@@ -217,16 +213,16 @@ No setup call is required. To change navigation preferences: >lua
       },
     })
 <
-Settings affect Next and Prev only, across Markdown buffers. Each setup call
-starts from the defaults; omitted settings use those defaults. setup() or
+leaf_only affects Next, Prev, and DoneNext in Markdown buffers. copy_on_jump
+affects Next and Prev. Each setup call starts from the defaults. setup() or
 setup({}) resets both preferences. Non-table options, unknown keys and
-non-boolean values are errors; invalid calls leave prior settings unchanged.
+non-boolean values are errors. Invalid calls leave prior settings unchanged.
 No keys are assigned, and setup never navigates, copies or executes anything.
 
-Migration from 1.x: Next/Prev now skip parents by default. Set leaf_only=false
-inside navigation to restore their old destinations. The README example's xj
-now means Next (formerly DoneNext); xk means Prev. Existing local mappings are
-not rewritten. The DoneNext command and Plug mapping remain compatible.
+Migration from 2.x: DoneNext now skips parents by default. Set leaf_only=false
+inside navigation to include parents in all three navigation commands.
+The README example uses xj for Next and xk for Prev. If you copied the old
+xj = DoneNext example from 1.x, your local binding still calls DoneNext.
 
 FOCUS MODE                                                     *markdo-focus*
 

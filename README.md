@@ -125,9 +125,11 @@ require('markdo').setup({
 })
 ```
 
-With Lazy.nvim, you can instead add `opts = { navigation = { copy_on_jump = true } }` to the installation spec. To include parent tasks in navigation, set `leaf_only = false`. Each setup call starts from the defaults and applies the supplied settings; `require('markdo').setup()` restores the defaults. These options affect Next and Prev; Done and Toggle stay stationary.
+With Lazy.nvim, you can instead add `opts = { navigation = { copy_on_jump = true } }` to the installation spec. To include parent tasks in Next, Prev, and DoneNext, set `leaf_only = false`. Copy-on-navigation applies to Next and Prev only. Each setup call starts from the defaults, and `require('markdo').setup()` restores the defaults.
 
-**Upgrading from 1.x:** Next and Prev now skip parent tasks by default. Set `navigation.leaf_only = false` to restore their previous destinations. In the suggested keymaps, `xj` now means Next, and `xk` means Prev; update your own configuration if you copied the old `xj = DoneNext` example. Mark Do does not rewrite local mappings. DoneNext remains available as a compatibility command below.
+**Upgrading from 2.x.** DoneNext now skips parent tasks by default. Set `navigation.leaf_only = false` if you want all three navigation commands to stop at parents.
+
+**Upgrading from 1.x.** The suggested keymaps use `xj` for Next and `xk` for Prev. If you copied the old `xj = DoneNext` example, your local binding still calls DoneNext.
 
 ## Quick start
 
@@ -170,6 +172,7 @@ Open [examples/runbook.md](examples/runbook.md), or save the following as `morni
 | --- | --- | --- |
 | `:MarkDoToggle` | `<leader>xx` | Reverse the current task |
 | `:MarkDoDone` | `<leader>xd` | Check the current task; checked tasks stay checked |
+| `:MarkDoDoneNext` | | Check the current task and jump to the next unfinished leaf task |
 | `:MarkDoReset [scope]` | `<leader>xr` | Reopen the current task subtree, section, or buffer |
 | `:MarkDoFocusToggle` | `<leader>xf` | Fold completed branches in the current window |
 | `:MarkDoCopy` | `<leader>xc` | Copy the selected fence body to the `+` register |
@@ -180,7 +183,7 @@ Open [examples/runbook.md](examples/runbook.md), or save the following as `morni
 | `:MarkDoProgress` | `<leader>xs` | Show completion for the current buffer |
 | `:MarkDoProgressToggle` | `<leader>xv` | Toggle inline progress beside parent tasks |
 
-Example keys come from the [optional keymaps](#optional-keymaps) above. The plugin assigns none by default. Commands and mappings are buffer-local to Markdown, including buffers open before the plugin loads. The combined `:MarkDoDoneNext` command is retained for [compatibility](#compatibility-donenext), with no suggested key.
+Example keys come from the [optional keymaps](#optional-keymaps) above. The plugin assigns none by default. Commands and mappings are buffer-local to Markdown, including buffers open before the plugin loads.
 
 <details>
 <summary>&lt;Plug&gt; mapping reference</summary>
@@ -387,11 +390,13 @@ The inserted block preserves Markdown list and blockquote nesting. Its delimiter
 
 Only the latest run per loaded source buffer is retained, until the next run or buffer unload. Capture tracks the source fence through unrelated edits. If the fence changes, disappears, or no longer parses in that location, it asks you to run it again. An active run, unmodifiable buffer, or unavailable parser reports a short message. Output over **1 MiB** is refused, without inserting a partial result. The buffer is never saved automatically.
 
-### Compatibility: DoneNext
+<a name="compatibility-donenext"></a>
 
-The recommended workflow keeps completion and navigation separate. For existing configurations, `:MarkDoDoneNext` keeps its original combined behavior: it checks the current task, including ancestor roll-up, then moves to the next unfinished task. It includes parent tasks, opens destination folds, does not wrap, and never automatically copies. The navigation settings above apply only to Next and Prev.
+### Complete and continue
 
-Checkbox changes remain one undo step. An already checked task advances without changing text or undo history. With no next task, completion remains and the cursor stays put. Outside a task, it reports **No task at cursor** and leaves text and cursor alone. Its command and `<Plug>` mapping remain available; it has no suggested key and is omitted from the demo.
+`:MarkDoDoneNext` checks the current task, updates its ancestors, then moves to the next unfinished leaf task using the same destination rules as Next. Set `navigation.leaf_only = false` to include parent tasks. DoneNext searches to the end of the buffer, opens destination folds, and leaves the clipboard alone.
+
+Checkbox changes remain one undo step. An already checked task advances without changing text or undo history. With no next task, completion remains and the cursor stays put. Outside a task, it reports **No task at cursor** and leaves text and cursor alone.
 
 ## Help and development
 

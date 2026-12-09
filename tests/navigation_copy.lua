@@ -92,9 +92,9 @@ md.setup({ navigation = { copy_on_jump = true } })
 local cursor = api.nvim_win_get_cursor(0)
 md.done(); eq(api.nvim_win_get_cursor(0), cursor); eq(writes, before)
 md.toggle(); eq(api.nvim_win_get_cursor(0), cursor); eq(writes, before)
--- The compatibility DoneNext command keeps parent stops and has no copy side effect.
-buffer({ '- [X] current', '- [ ] parent', '  ```sh', '  parent code', '  ```', '  - [ ] child' })
-md.done_next(); eq(row(), 2); eq(writes, before)
+-- DoneNext visits the leaf without copying its fence.
+buffer({ '- [X] current', '- [ ] parent', '  - [ ] child', '    ```sh', '    child code', '    ```' })
+md.done_next(); eq(row(), 3); eq(writes, before)
 md.setup()
 print(('Mark Do: %d copy-on-navigation checks passed'):format(count))
 vim.cmd.qa({ bang = true })
